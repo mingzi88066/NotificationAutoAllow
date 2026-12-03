@@ -13,7 +13,7 @@ TWEAK_NAME = NotificationAutoAllow
 NotificationAutoAllow_FILES = Tweak.xm
 NotificationAutoAllow_CFLAGS = -fobjc-arc -fno-modules
 NotificationAutoAllow_USE_MODULES = 0
-NotificationAutoAllow_LDFLAGS = --ld-path=/opt/theos/toolchain/linux/iphone/bin/ld64.lld
+NotificationAutoAllow_LDFLAGS = --ld-path=$(THEOS)/toolchain/linux/iphone/bin/ld64.lld
 ADDITIONAL_CFLAGS = -fno-modules -Wno-everything
 NotificationAutoAllow_FRAMEWORKS = UIKit UserNotifications
 
