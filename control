@@ -1,0 +1,9 @@
+Package: com.anonymous.notificationautoallow
+Name: NotificationAutoAllow
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: 自动允许 App 首次弹出的通知权限请求（rootless）
+Maintainer: anonymous
+Author: anonymous
+Section: Tweaks
+Depends: mobilesubstrate
