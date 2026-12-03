@@ -14,7 +14,12 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y make git clang fakeroot libssl-dev libplist-dev ldid wget unzip
+          sudo apt-get install -y make git clang lld fakeroot libssl-dev libplist-dev wget unzip
+          # ldid: Ubuntu 源里没有，取 Procursus 预编译
+          wget -q https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus8/ldid_linux_x86_64 -O /tmp/ldid
+          chmod +x /tmp/ldid
+          sudo mv /tmp/ldid /usr/local/bin/ldid
+          ldid -v | head -1
 
       - name: Setup Theos
         run: |
@@ -22,10 +27,33 @@ jobs:
           git clone --recursive --depth 1 https://github.com/theos/theos.git $THEOS
           git clone --depth 1 https://github.com/theos/sdks.git $THEOS/sdks
           echo "THEOS=$THEOS" >> $GITHUB_ENV
-          echo "THEOS_MAKE_PATH=$THEOS/makefiles" >> $GITHUB_ENV
+
+      - name: Toolchain shim
+        run: |
+          TC=$THEOS/toolchain/linux/iphone/bin
+          mkdir -p $TC
+          B=$(dirname "$(readlink -f "$(command -v clang)")")
+          echo "LLVM bin: $B"
+          ln -sf "$B/clang" "$TC/clang"
+          ln -sf "$B/clang++" "$TC/clang++"
+          ln -sf "$B/llvm-lipo" "$TC/lipo"
+          ln -sf "$B/llvm-ar" "$TC/ar"
+          ln -sf "$B/llvm-ranlib" "$TC/ranlib"
+          ln -sf "$B/llvm-strip" "$TC/strip"
+          ln -sf "$B/llvm-nm" "$TC/nm"
+          ln -sf "$B/llvm-otool" "$TC/otool"
+          ln -sf "$B/llvm-install-name-tool" "$TC/install_name_tool"
+          ln -sf /usr/local/bin/ldid "$TC/ldid"
+          # ld shim
+          cp scripts/ld64-wrapper.sh "$TC/ld64.wrapper"
+          chmod +x "$TC/ld64.wrapper"
+          ln -sf "$TC/ld64.wrapper" "$TC/ld64.lld"
+          ln -sf "$TC/ld64.wrapper" "$TC/ld"
+          ln -sf "$TC/ld64.wrapper" "$TC/ld64"
 
       - name: Build package
         run: |
+          export PATH=$THEOS/toolchain/linux/iphone/bin:$THEOS/bin:$PATH
           make clean || true
           make package FINALPACKAGE=1
           ls -lh packages/
