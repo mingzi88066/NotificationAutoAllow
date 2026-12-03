@@ -24,8 +24,14 @@ jobs:
       - name: Setup Theos
         run: |
           export THEOS=$HOME/theos
-          git clone --recursive --depth 1 https://github.com/theos/theos.git $THEOS
-          git clone --depth 1 https://github.com/theos/sdks.git $THEOS/sdks
+          mkdir -p $THEOS/vendor/include $THEOS/vendor/lib $THEOS/vendor/logos $THEOS/vendor/dm.pl $THEOS/sdks
+          curl -fsSL https://codeload.github.com/theos/theos/tar.gz/refs/heads/master | tar xz -C $THEOS --strip-components=1
+          curl -fsSL https://codeload.github.com/theos/logos/tar.gz/refs/heads/master | tar xz -C $THEOS/vendor/logos --strip-components=1
+          curl -fsSL https://codeload.github.com/theos/headers/tar.gz/refs/heads/master | tar xz -C $THEOS/vendor/include --strip-components=1
+          curl -fsSL https://codeload.github.com/theos/lib/tar.gz/refs/heads/master | tar xz -C $THEOS/vendor/lib --strip-components=1
+          curl -fsSL https://codeload.github.com/theos/dm.pl/tar.gz/refs/heads/master | tar xz -C $THEOS/vendor/dm.pl --strip-components=1
+          curl -fsSL https://codeload.github.com/theos/sdks/tar.gz/refs/heads/master | tar xz -C $THEOS/sdks --strip-components=1
+          for d in include lib logos dm.pl; do mkdir -p $THEOS/vendor/$d/.git; done
           echo "THEOS=$THEOS" >> $GITHUB_ENV
 
       - name: Toolchain shim
